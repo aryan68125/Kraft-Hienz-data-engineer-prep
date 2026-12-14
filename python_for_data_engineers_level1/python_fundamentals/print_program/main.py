@@ -1,6 +1,8 @@
 from greetings import Greetings
 from take_user_input import TakeUserInput
 from data_model import UserDataModel
+
+# main class 
 class Main():
     def __init__(self):
         self.take_user_input = TakeUserInput()
@@ -28,6 +30,7 @@ class Main():
             print(f"Unexpected error : {e}")
             return 0
 
+# Call the main class 
 if __name__ == "__main__":
     app = Main()
     app.run()
