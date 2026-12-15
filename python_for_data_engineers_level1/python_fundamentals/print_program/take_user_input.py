@@ -1,5 +1,5 @@
 from data_model import UserInputDataModel
-
+# This class will take input from the user in the terminal and save it in the variable and then pass it on to the main class of this program 
 class TakeUserInput:
     def input_taker(self) -> UserInputDataModel:
         try:

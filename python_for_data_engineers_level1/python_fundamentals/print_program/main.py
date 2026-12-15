@@ -3,6 +3,7 @@ from take_user_input import TakeUserInput
 from data_model import UserDataModel
 
 # main class 
+# This is the main class 
 class Main():
     def __init__(self):
         self.take_user_input = TakeUserInput()
@@ -31,6 +32,7 @@ class Main():
             return 0
 
 # Call the main class 
+# This is the main entry point into our program 
 if __name__ == "__main__":
     app = Main()
     app.run()

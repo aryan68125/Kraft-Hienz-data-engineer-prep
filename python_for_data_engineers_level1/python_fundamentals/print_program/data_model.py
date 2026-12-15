@@ -1,3 +1,7 @@
+"""
+These are the data models that will make sure that the data types are correct or not and make sure that the type check makes the program fail early 
+"""
+
 from pydantic import BaseModel, ConfigDict, Field
 
 class UserDataModel(BaseModel):

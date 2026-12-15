@@ -1,5 +1,5 @@
 from data_model import UserDataModel, GreetingMessageDataModel 
-
+# This class generates the greetings message using the user and greetings message data model 
 class Greetings:
     def __init__(self, user : UserDataModel):
         self.user = user 
