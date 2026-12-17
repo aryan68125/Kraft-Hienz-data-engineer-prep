@@ -29,6 +29,7 @@ class Main():
                     return MainClassMethodOutput(error_message=addition_operation_result.error_message)
                 result_message = f"{self.user_input.num1} {self.user_input.operator} {self.user_input.num2} = {addition_operation_result.result}"
                 return MainClassMethodOutput(result_message=result_message)
+            
             elif self.user_input.operator.strip() == '-':
                 subtraction = Subtraction(num1=self.user_input.num1,num2=self.user_input.num2)
                 subtraction_operation_result = subtraction.subtract()
@@ -36,6 +37,7 @@ class Main():
                     return MainClassMethodOutput(error_message = subtraction_operation_result.error_message)
                 result_message = f"{self.user_input.num1} {self.user_input.operator} {self.user_input.num2} = {subtraction_operation_result.result}"
                 return MainClassMethodOutput(result_message=result_message)
+            
             elif self.user_input.operator.strip() == "*":
                 multiplication = Multiplication(num1=self.user_input.num1,num2=self.user_input.num2)
                 multiplication_operation_result = multiplication.multiply()
@@ -43,10 +45,13 @@ class Main():
                     return MainClassMethodOutput(error_message = multiplication_operation_result.error_message)
                 result_message = f"{self.user_input.num1} {self.user_input.operator} {self.user_input.num2} = {multiplication_operation_result.result}"
                 return MainClassMethodOutput(result_message=result_message)
+            
             elif self.user_input.operator.strip().lower() == 'q':
                 return MainClassMethodOutput(result_message="Program terminated",should_exit=True)
+            
             else:
                 return MainClassMethodOutput(error_message="Wrong operator no such operator is in the menu!")
+            
         except Exception as e:
             return MainClassMethodOutput(error_message = str(e))
 
