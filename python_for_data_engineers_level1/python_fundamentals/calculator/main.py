@@ -1,8 +1,7 @@
 from user_input.take_user_input import TakeUserInputClass
-from operations.arithematic_operations import Addition
-from data_models.input_data_model import TakeUserInput
-from data_models.output_data_model import ClassMethodOutput, MainClassMethodOutput
-from data_models.operation_data_model import AddDataModel, SubtractDataModel, MultiplyDataModel, DivideDataModel
+from operations.arithematic_operations import Addition, Subtraction
+from data_models.output_data_model import MainClassMethodOutput
+
 
 class Main():
 
@@ -23,13 +22,19 @@ class Main():
         
     def operation_choice(self):
         try:
-            if self.user_input.operator == '+':
+            if self.user_input.operator.strip() == '+':
                 addition = Addition(num1=self.user_input.num1, num2=self.user_input.num2)
                 addition_operation_result = addition.add()
                 if not addition_operation_result.status:
-                    return MainClassMethodOutput(error_message=self.user_input.error_message)
+                    return MainClassMethodOutput(error_message=addition_operation_result.error_message)
                 result_message = f"{self.user_input.num1} {self.user_input.operator} {self.user_input.num2} = {addition_operation_result.result}"
-                
+                return MainClassMethodOutput(result_message=result_message)
+            elif self.user_input.operator.strip() == '-':
+                subtraction = Subtraction(num1=self.user_input.num1,num2=self.user_input.num2)
+                subtraction_operation_result = subtraction.subtract()
+                if not subtraction_operation_result.status:
+                    return MainClassMethodOutput(error_message = subtraction_operation_result.error_message)
+                result_message = f"{self.user_input.num1} {self.user_input.operator} {self.user_input.num2} = {subtraction_operation_result.result}"
                 return MainClassMethodOutput(result_message=result_message)
             elif self.user_input.operator.strip().lower() == 'q':
                 return MainClassMethodOutput(result_message="Program terminated",should_exit=True)
