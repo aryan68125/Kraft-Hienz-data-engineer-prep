@@ -1,12 +1,10 @@
 from data_models.input_data_model import TakeUserInput
-from data_models.operation_data_model import AddDataModel, SubtractDataModel,MultiplyDataModel, DivideDataModel
+from data_models.operation_data_model import ArithematicOperationDataModel, SubtractDataModel,MultiplyDataModel, DivideDataModel
 from data_models.output_data_model import ClassMethodOutput
 
 class Addition():
     def __init__(self, num1, num2):
-        self.addition_data_model = AddDataModel(num1=num1, num2=num2)
-        self.addition_data_model.num1 = num1
-        self.addition_data_model.num2 = num2
+        self.addition_data_model = ArithematicOperationDataModel(num1=num1, num2=num2)
 
     def add(self) -> ClassMethodOutput:
         try:
@@ -16,3 +14,7 @@ class Addition():
             return answer
         except Exception as e:
             return ClassMethodOutput(status=False, error_message = str(e))
+
+class Subtraction():
+    def __init__(self, num1 , num2):
+        self.subtraction_data_model = ArithematicOperationDataModel(num1-num1,num2=num2)
