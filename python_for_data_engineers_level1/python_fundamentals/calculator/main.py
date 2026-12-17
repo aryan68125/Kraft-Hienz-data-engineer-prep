@@ -1,5 +1,5 @@
 from user_input.take_user_input import TakeUserInputClass
-from operations.arithematic_operations import Addition, Subtraction
+from operations.arithematic_operations import Addition, Subtraction, Multiplication
 from data_models.output_data_model import MainClassMethodOutput
 
 
@@ -35,6 +35,13 @@ class Main():
                 if not subtraction_operation_result.status:
                     return MainClassMethodOutput(error_message = subtraction_operation_result.error_message)
                 result_message = f"{self.user_input.num1} {self.user_input.operator} {self.user_input.num2} = {subtraction_operation_result.result}"
+                return MainClassMethodOutput(result_message=result_message)
+            elif self.user_input.operator.strip() == "*":
+                multiplication = Multiplication(num1=self.user_input.num1,num2=self.user_input.num2)
+                multiplication_operation_result = multiplication.multiply()
+                if not multiplication_operation_result.status:
+                    return MainClassMethodOutput(error_message = multiplication_operation_result.error_message)
+                result_message = f"{self.user_input.num1} {self.user_input.operator} {self.user_input.num2} = {multiplication_operation_result.result}"
                 return MainClassMethodOutput(result_message=result_message)
             elif self.user_input.operator.strip().lower() == 'q':
                 return MainClassMethodOutput(result_message="Program terminated",should_exit=True)

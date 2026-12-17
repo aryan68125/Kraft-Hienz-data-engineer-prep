@@ -26,3 +26,15 @@ class Subtraction():
             return answer
         except Exception as e:
             return ClassMethodOutput(error_message = str(e), status=False)
+
+class Multiplication():
+    def __init__(self, num1, num2):
+        self.multiplication_data_model = ArithematicOperationDataModel(num1=num1,num2=num2)
+    def multiply(self):
+        try:
+            self.multiplication_data_model.result = self.multiplication_data_model.num1 * self.multiplication_data_model.num2
+            operation_performed = "multiplication"
+            answer = ClassMethodOutput(result = self.multiplication_data_model.result, operation_performed=operation_performed)
+            return answer
+        except Exception as e:
+            return ClassMethodOutput(error_message = str(e), status=False)
