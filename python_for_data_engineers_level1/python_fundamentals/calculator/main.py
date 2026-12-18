@@ -52,7 +52,7 @@ class Main():
                 if not division_operation_result.status:
                     return MainClassMethodOutput(error_message = division_operation_result.error_message)
                 result_message = f"{self.user_input.num1} {self.user_input.operator} {self.user_input.num2} = {division_operation_result.result}"
-                return MainClassMethodOutput(result_message = result_message)
+                return MainClassMethodOutput(result_message = result_message)   
             
             elif self.user_input.operator.strip().lower() == 'q':
                 return MainClassMethodOutput(result_message="Program terminated",should_exit=True)
