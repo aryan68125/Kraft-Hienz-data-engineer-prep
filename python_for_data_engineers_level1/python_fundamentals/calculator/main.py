@@ -19,7 +19,7 @@ class Main():
         except Exception as e:
             return MainClassMethodOutput(error_message = str(e))
 
-        
+    # operation selector method 
     def operation_choice(self):
         try:
             if self.user_input.operator.strip() == '+':
