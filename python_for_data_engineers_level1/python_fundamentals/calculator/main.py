@@ -4,7 +4,7 @@ from data_models.output_data_model import MainClassMethodOutput
 
 # MAin class 
 class Main():
-
+    #actual main class method runner for the application
     def app(self) -> MainClassMethodOutput:
         try:
             take_user_input_class = TakeUserInputClass()
