@@ -2,6 +2,7 @@ from data_models.input_data_model import TakeUserInput
 from data_models.operation_data_model import ArithematicOperationDataModel
 from data_models.output_data_model import ClassMethodOutput
 
+# This file holds the actual arithematic classes that perform actual arithematic operations on given inputs based on the selected operator in the input
 class Addition():
     def __init__(self, num1, num2):
         self.addition_data_model = ArithematicOperationDataModel(num1=num1, num2=num2)
