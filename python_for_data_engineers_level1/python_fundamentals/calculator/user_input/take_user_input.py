@@ -1,5 +1,6 @@
 from data_models.input_data_model import TakeUserInput
 
+# This class is the one that takes user input and then passes it on to the main class 
 class TakeUserInputClass():
     def input_taker(self) -> TakeUserInput:
         try:
