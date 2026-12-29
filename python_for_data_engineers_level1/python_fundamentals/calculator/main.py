@@ -27,7 +27,8 @@ class Main():
             operator = self.user_input.operator
             if operator.lower() == "q":
                 return MainClassMethodOutput(result_message="Program terminated", should_exit=True)
-            
+
+            # in here the class will be returned based on the operator symbol entered by the user in the terminal window 
             operation_class = OPERATION_REGISTRY.get(operator)
             if operation_class is None:
                 return MainClassMethodOutput(error_message=f"Unknown operator {operator!r}. Choose from: {', '.join(OPERATION_REGISTRY)}")
