@@ -1,6 +1,6 @@
 from user_input.take_user_input import TakeUserInputClass
 from operations.arithematic_operations import Addition, Subtraction, Multiplication, Division
-
+from operations.arithematic_operations import OPERATION_REGISTRY
 from data_models.output_data_model import MainClassMethodOutput
 
 
@@ -22,7 +22,7 @@ class Main():
             return MainClassMethodOutput(error_message = str(e))
 
     # operation selector method 
-    def operation_choice(self):
+    def operation_choice(self) -> MainClassMethodOutput:
         try:
             if self.user_input.operator.strip() == '+':
                 addition = Addition(num1=self.user_input.num1, num2=self.user_input.num2)

@@ -1,8 +1,10 @@
 from data_models.input_data_model import TakeUserInput
 from data_models.operation_data_model import ArithematicOperationDataModel
 from data_models.output_data_model import ClassMethodOutput
+from operations.operations_registry import register_operation
 
 # This file holds the actual arithematic classes that perform actual arithematic operations on given inputs based on the selected operator in the input
+@register_operation("+")
 class Addition():
     def __init__(self, num1, num2):
         self.addition_data_model = ArithematicOperationDataModel(num1=num1, num2=num2)
@@ -16,6 +18,7 @@ class Addition():
         except Exception as e:
             return ClassMethodOutput(status=False, error_message = str(e))
 
+@register_operation("-")
 class Subtraction():
     def __init__(self, num1 , num2):
         self.subtraction_data_model = ArithematicOperationDataModel(num1=num1,num2=num2)
@@ -28,6 +31,7 @@ class Subtraction():
         except Exception as e:
             return ClassMethodOutput(error_message = str(e), status=False)
 
+@register_operation("*")
 class Multiplication():
     def __init__(self, num1, num2):
         self.multiplication_data_model = ArithematicOperationDataModel(num1=num1,num2=num2)
@@ -40,6 +44,7 @@ class Multiplication():
         except Exception as e:
             return ClassMethodOutput(error_message = str(e), status=False)
 
+@register_operation("/")
 class Division():
     def __init__(self, num1, num2):
         self.division_data_model = ArithematicOperationDataModel(num1=num1, num2=num2) 
