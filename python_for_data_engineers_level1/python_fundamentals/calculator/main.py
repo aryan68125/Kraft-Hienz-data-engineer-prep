@@ -1,6 +1,6 @@
 from user_input.take_user_input import TakeUserInputClass
-from operations.arithematic_operations import Addition, Subtraction, Multiplication, Division
-from operations.arithematic_operations import OPERATION_REGISTRY
+import operations.arithematic_operations 
+from operations.operations_registry import OPERATION_REGISTRY
 from data_models.output_data_model import MainClassMethodOutput
 
 
@@ -24,43 +24,19 @@ class Main():
     # operation selector method 
     def operation_choice(self) -> MainClassMethodOutput:
         try:
-            if self.user_input.operator.strip() == '+':
-                addition = Addition(num1=self.user_input.num1, num2=self.user_input.num2)
-                addition_operation_result = addition.add()
-                if not addition_operation_result.status:
-                    return MainClassMethodOutput(error_message=addition_operation_result.error_message)
-                result_message = f"{self.user_input.num1} {self.user_input.operator} {self.user_input.num2} = {addition_operation_result.result}"
-                return MainClassMethodOutput(result_message=result_message)
+            operator = self.user_input.operator
+            if operator.lower() == "q":
+                return MainClassMethodOutput(result_message="Program terminated", should_exit=True)
             
-            elif self.user_input.operator.strip() == '-':
-                subtraction = Subtraction(num1=self.user_input.num1,num2=self.user_input.num2)
-                subtraction_operation_result = subtraction.subtract()
-                if not subtraction_operation_result.status:
-                    return MainClassMethodOutput(error_message = subtraction_operation_result.error_message)
-                result_message = f"{self.user_input.num1} {self.user_input.operator} {self.user_input.num2} = {subtraction_operation_result.result}"
-                return MainClassMethodOutput(result_message=result_message)
-            
-            elif self.user_input.operator.strip() == "*":
-                multiplication = Multiplication(num1=self.user_input.num1,num2=self.user_input.num2)
-                multiplication_operation_result = multiplication.multiply()
-                if not multiplication_operation_result.status:
-                    return MainClassMethodOutput(error_message = multiplication_operation_result.error_message)
-                result_message = f"{self.user_input.num1} {self.user_input.operator} {self.user_input.num2} = {multiplication_operation_result.result}"
-                return MainClassMethodOutput(result_message=result_message)
+            operation_class = OPERATION_REGISTRY.get(operator)
+            if operation_class is None:
+                return MainClassMethodOutput(error_message=f"Unknown operator {operator!r}. Choose from: {', '.join(OPERATION_REGISTRY)}")
 
-            elif self.user_input.operator.strip() == '/':
-                division = Division(num1 = self.user_input.num1, num2 = self.user_input.num2)
-                division_operation_result = division.divide()
-                if not division_operation_result.status:
-                    return MainClassMethodOutput(error_message = division_operation_result.error_message)
-                result_message = f"{self.user_input.num1} {self.user_input.operator} {self.user_input.num2} = {division_operation_result.result}"
-                return MainClassMethodOutput(result_message = result_message)   
-            
-            elif self.user_input.operator.strip().lower() == 'q':
-                return MainClassMethodOutput(result_message="Program terminated",should_exit=True)
-            
-            else:
-                return MainClassMethodOutput(error_message="Wrong operator no such operator is in the menu!")
+            operation = operation_class(num1=self.user_input.num1, num2=self.user_input.num2)
+            operation_result = operation.execute()
+            if not operation_result.status:
+                return MainClassMethodOutput(error_message=operation_result.error_message)
+            return MainClassMethodOutput(result_message=f"{self.user_input.num1} {operator} {self.user_input.num2} = {operation_result.result}")
             
         except Exception as e:
             return MainClassMethodOutput(error_message = str(e))

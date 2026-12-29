@@ -1,4 +1,4 @@
-OPERATION_REGISTRY : dict[str. type] = {}
+OPERATION_REGISTRY : dict[str, type] = {}
 
 def register_operation(symbol : str):
     def decorator(cls : type) -> type:
