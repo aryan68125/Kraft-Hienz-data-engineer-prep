@@ -1,0 +1,68 @@
+#body {
+    height: 1fr;
+}
+
+.panel {
+    width: 1fr;
+    border: round $panel-lighten-2;
+    border-title-color: $text-muted;
+    padding: 0 1;
+}
+
+.panel:focus-within {
+    border: round $accent;
+    border-title-color: $accent;
+}
+
+#calculator {
+    width: 46;
+}
+
+#calculator Input {
+    border: round $panel-lighten-2;
+    border-title-color: $text-muted;
+}
+
+#calculator Input:focus {
+    border: round $accent;
+    border-title-color: $accent;
+}
+
+#operators {
+    grid-size: 2;
+    grid-gutter: 0 1;
+    height: auto;
+    margin-top: 1;
+}
+
+#operators Button {
+    width: 100%;
+}
+
+#result {
+    height: auto;
+    padding: 0 1;
+    border: tall $panel;
+}
+
+#result Digits {
+    width: 100%;
+    text-align: right;
+    color: $success;
+}
+
+#result Digits.stale {
+    color: $text-muted;
+}
+
+#status {
+    color: $text-muted;
+}
+
+#status.error {
+    color: $error;
+}
+
+#history-table {
+    height: 1fr;
+}
