@@ -44,6 +44,8 @@ class OperationHistoryMaintainer():
             return ClassMethodOutput(error_message = str(e), status=False)
 
     def format_duration(self, seconds : float) -> str:
+        if seconds < 0.001:
+            return f"{seconds * 1_000_000:.0f} microseconds"
         if seconds < 60:
             return f"{seconds:.3f} seconds"
         minutes, remaining_seconds = divmod(round(seconds), 60)
