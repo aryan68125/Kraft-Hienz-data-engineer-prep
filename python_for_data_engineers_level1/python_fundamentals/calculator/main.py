@@ -26,6 +26,7 @@ class Main():
     def operation_choice(self) -> MainClassMethodOutput:
         try:
             operator = self.user_input.operator
+            num1 , num2 = self.user_input.num1 , self.user_input.num2
             if operator.lower() == "q":
                 return MainClassMethodOutput(result_message="Program terminated", should_exit=True)
 
@@ -35,21 +36,17 @@ class Main():
                 return MainClassMethodOutput(error_message=f"Unknown operator {operator!r}. Choose from: {', '.join(OPERATION_REGISTRY)}")
 
             #selecting number series operation class
-            if operator.lower() == "p":
-                operation = operation_class(num1=self.user_input.num1)
-                operation_result = operation.execute()
-                if not operation_result.status:
-                    return MainClassMethodOutput(error_message=operation_result.error_message)
-
-                return MainClassMethodOutput(result_message=f"The list of prime numbers till {self.user_input.num1} = {operation_result.result}")
-
-            # selecting the arithematic operation class 
-            operation = operation_class(num1=self.user_input.num1, num2=self.user_input.num2)
+            if operator.lower() == "p":                
+                operation = operation_class(num1=num1)
+                label = f"The list of prime numbers till {num1} : "
+            # selecting the arithematic operation class
+            else :
+                operation = operation_class(num1=num1,num2=num2)
+                label = f"{num1} {operator} {num2}"
             operation_result = operation.execute()
             if not operation_result.status:
                 return MainClassMethodOutput(error_message=operation_result.error_message)
-            
-            return MainClassMethodOutput(result_message=f"{self.user_input.num1} {operator} {self.user_input.num2} = {operation_result.result}")
+            return MainClassMethodOutput(result_message=f"{label} = {operation_result.result}")
             
         except Exception as e:
             return MainClassMethodOutput(error_message = str(e))
