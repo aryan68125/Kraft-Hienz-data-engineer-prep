@@ -7,6 +7,9 @@ from data_models.output_data_model import ClassMethodOutput
 # This import helps with the formatting of numbers
 from utils.number_formatter import NumberFormatter
 
+# imports related to cpu load watcher
+import os
+
 MAX_NUMBERS_TO_SHOW = 1_000  # above this, show a summary instead of the whole list
 
 
@@ -14,6 +17,8 @@ MAX_NUMBERS_TO_SHOW = 1_000  # above this, show a summary instead of the whole l
 # It holds what every series shares: the input, the try/except and the output.
 class NumberSeries(ABC):
     series_name = "Numbers"
+    # one core: the main program does all the work itself
+    workers_used = 1  
 
     def __init__(self, num1):
         self.last_number = NumberSeriesDataModel(last_number=num1).last_number
@@ -63,5 +68,15 @@ class MultiCoreSeries(NumberSeries):
         stop = self.last_number + 1
         starts = range(1, stop, self.chunk_size)
         ends = [min(start + self.chunk_size, stop) for start in starts]
+        
+        # a set keeps each id only once
+        worker_ids = set()  
         with ProcessPoolExecutor(max_workers=self.max_workers) as pool:
-            yield from pool.map(self.numbers_between, starts, ends)
+            for worker_id, part in pool.map(self.numbers_with_worker_id, starts, ends):
+                worker_ids.add(worker_id)
+                yield part
+        self.workers_used = len(worker_ids)
+
+    # Runs in a worker: returns the id of the worker's process together with the numbers
+    def numbers_with_worker_id(self, start : int, end : int):
+        return os.getpid(), self.numbers_between(start, end)

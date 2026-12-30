@@ -3,6 +3,9 @@ from pathlib import Path
 
 from data_models.output_data_model import ClassMethodOutput
 
+# imports realted to cpu load watcher 
+from utils.cpu_counter import CpuCounter
+
 # always calculator/history, no matter which folder the program is started from
 HISTORY_DIR = Path(__file__).resolve().parent.parent / "history"
 
@@ -14,11 +17,13 @@ class OperationHistoryMaintainer():
         return self.write_lines([f"{num1} {operator} {num2} = {result}"])
 
     # for prime numbers, and any other number series you add later
-    def save_number_series(self, series_name : str, last_number : int, result : list[int] | str, seconds_taken : float) -> ClassMethodOutput:
+    def save_number_series(self, series_name : str, last_number : int, result : list[int] | str, seconds_taken : float, workers_used : int) -> ClassMethodOutput:
         name = series_name.lower()
+        cpu_counter = CpuCounter(workers = workers_used)
         return self.write_lines([
             f"The {name} till {last_number} = {result}",
-            f"Time taken to calculate {name} = {self.format_duration(seconds_taken)}",
+            f"Time taken to calculate {name} = {self.format_duration(seconds_taken)}, "
+            f"CPU threads used = {cpu_counter.threads_used()}, CPU cores used = {cpu_counter.cores_used()}",
         ])
 
     def write_lines(self, lines : list[str]) -> ClassMethodOutput:

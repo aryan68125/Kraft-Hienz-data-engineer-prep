@@ -63,7 +63,7 @@ class Main():
             # saving the operation in the history file
             history = OperationHistoryMaintainer()
             if isinstance(operation, NumberSeries):
-                history_output = history.save_number_series(operation.series_name, operation.last_number, operation_result.result, seconds_taken)
+                history_output = history.save_number_series(operation.series_name, operation.last_number, operation_result.result, seconds_taken, operation.workers_used)
             else:
                 history_output = history.save_arithmetic(num1, operator, num2, operation_result.result)
             result_message = f"{label} = {operation_result.result}"
