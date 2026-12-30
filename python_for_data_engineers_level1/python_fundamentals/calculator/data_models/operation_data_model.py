@@ -6,3 +6,9 @@ class ArithematicOperationDataModel(BaseModel):
     result : float = None
     error_message : str = ""
     status  : bool = True
+
+class NumberSeriesDataModel(BaseModel):
+    last_number : float = None
+    result : [float] = None 
+    error_message : str = ""
+    status  : bool = True 
