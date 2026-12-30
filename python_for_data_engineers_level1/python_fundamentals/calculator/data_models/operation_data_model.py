@@ -8,7 +8,7 @@ class ArithematicOperationDataModel(BaseModel):
     status  : bool = True
 
 class NumberSeriesDataModel(BaseModel):
-    last_number : float = None
-    result : [float] = None 
+    last_number : int 
+    result : list[int] | None = None
     error_message : str = ""
-    status  : bool = True 
+    status : bool = True

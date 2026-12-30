@@ -1,6 +1,6 @@
 from pydantic import BaseModel, ConfigDict
 
-class TakeUserInput(BaseModel):
+class ArithematicTakeUserInput(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
     num1 : float = None
     num2 : float = None

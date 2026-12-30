@@ -1,5 +1,6 @@
-from user_input.take_user_input import TakeUserInputClass
+from user_input.take_user_input import ArithematicTakeUserInputClass
 import operations.arithematic_operations 
+import operations.number_series
 from operations.operations_registry import OPERATION_REGISTRY
 from data_models.output_data_model import MainClassMethodOutput
 
@@ -9,7 +10,7 @@ class Main():
     #actual main class method runner for the application
     def app(self) -> MainClassMethodOutput:
         try:
-            take_user_input_class = TakeUserInputClass()
+            take_user_input_class = ArithematicTakeUserInputClass()
             self.user_input = take_user_input_class.input_taker()
             if not self.user_input.status:
                 return MainClassMethodOutput(error_message=self.user_input.error_message)
@@ -33,10 +34,21 @@ class Main():
             if operation_class is None:
                 return MainClassMethodOutput(error_message=f"Unknown operator {operator!r}. Choose from: {', '.join(OPERATION_REGISTRY)}")
 
+            #selecting number series operation class
+            if operator.lower() == "p":
+                operation = operation_class(num1=self.user_input.num1)
+                operation_result = operation.execute()
+                if not operation_result.status:
+                    return MainClassMethodOutput(error_message=operation_result.error_message)
+
+                return MainClassMethodOutput(result_message=f"The list of prime numbers till {self.user_input.num1} = {operation_result.result}")
+
+            # selecting the arithematic operation class 
             operation = operation_class(num1=self.user_input.num1, num2=self.user_input.num2)
             operation_result = operation.execute()
             if not operation_result.status:
                 return MainClassMethodOutput(error_message=operation_result.error_message)
+            
             return MainClassMethodOutput(result_message=f"{self.user_input.num1} {operator} {self.user_input.num2} = {operation_result.result}")
             
         except Exception as e:

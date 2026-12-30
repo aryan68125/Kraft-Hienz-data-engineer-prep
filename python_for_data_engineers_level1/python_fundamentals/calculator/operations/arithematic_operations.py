@@ -1,4 +1,3 @@
-from data_models.input_data_model import TakeUserInput
 from data_models.operation_data_model import ArithematicOperationDataModel
 from data_models.output_data_model import ClassMethodOutput
 from operations.operations_registry import register_operation
