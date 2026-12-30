@@ -4,6 +4,12 @@ import operations.number_series
 from operations.operations_registry import OPERATION_REGISTRY
 from data_models.output_data_model import MainClassMethodOutput
 
+# operation history maintiainer related imports
+from multi_core_processing.series_base import NumberSeries 
+from operation_history_maintainer.operation_history_maintainer import OperationHistoryMaintainer
+
+#import related to time counter 
+from time import perf_counter
 
 # MAin class 
 class Main():
@@ -35,6 +41,9 @@ class Main():
             if operation_class is None:
                 return MainClassMethodOutput(error_message=f"Unknown operator {operator!r}. Choose from: {', '.join(OPERATION_REGISTRY)}")
 
+            # start the timer : this will allow us to calculate the time taken to perform a number series operation
+            start_time = perf_counter()
+
             #selecting number series operation class
             if operator.lower() == "p":                
                 operation = operation_class(num1=num1)
@@ -44,9 +53,25 @@ class Main():
                 operation = operation_class(num1=num1,num2=num2)
                 label = f"{num1} {operator} {num2}"
             operation_result = operation.execute()
+            
+            # calculate the time taken for an operation
+            seconds_taken = perf_counter() - start_time
+
             if not operation_result.status:
                 return MainClassMethodOutput(error_message=operation_result.error_message)
-            return MainClassMethodOutput(result_message=f"{label} = {operation_result.result}")
+
+            # saving the operation in the history file
+            history = OperationHistoryMaintainer()
+            if isinstance(operation, NumberSeries):
+                history_output = history.save_number_series(operation.series_name, operation.last_number, operation_result.result, seconds_taken)
+            else:
+                history_output = history.save_arithmetic(num1, operator, num2, operation_result.result)
+            result_message = f"{label} = {operation_result.result}"
+            # a history problem must not hide the answer, but the user should know about it
+            if not history_output.status:
+                result_message += f"\nHistory was not saved: {history_output.error_message}"
+            
+            return MainClassMethodOutput(result_message=result_message)
             
         except Exception as e:
             return MainClassMethodOutput(error_message = str(e))

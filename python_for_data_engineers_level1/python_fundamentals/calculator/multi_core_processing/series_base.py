@@ -4,6 +4,9 @@ from concurrent.futures import ProcessPoolExecutor
 from data_models.operation_data_model import NumberSeriesDataModel
 from data_models.output_data_model import ClassMethodOutput
 
+# This import helps with the formatting of numbers
+from utils.number_formatter import NumberFormatter
+
 MAX_NUMBERS_TO_SHOW = 1_000  # above this, show a summary instead of the whole list
 
 
@@ -42,7 +45,9 @@ class NumberSeries(ABC):
             if count <= MAX_NUMBERS_TO_SHOW:
                 result = numbers
             else:
-                result = f"{count:,} numbers, the last one is {last}"
+                number_formatter = NumberFormatter(number = count)
+                formatted_number = number_formatter.indian_number_format()
+                result = f"{formatted_number} numbers, the last one is {last}"
             return ClassMethodOutput(result=result, operation_performed=self.series_name)
         except Exception as e:
             return ClassMethodOutput(error_message = str(e), status=False)
