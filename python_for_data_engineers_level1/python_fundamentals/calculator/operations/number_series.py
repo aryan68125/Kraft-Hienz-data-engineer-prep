@@ -6,7 +6,7 @@ from math import isqrt
 #imports related to multi-processing 
 from array import array
 from itertools import compress 
-from multi_core_processing.series_base import MultiCoreSeries
+from multi_core_processing.series_base import MultiCoreSeries, NumberSeries
 
 @register_operation("p")
 class PrimeNumberSeries(MultiCoreSeries):
@@ -39,7 +39,7 @@ class PrimeNumberSeries(MultiCoreSeries):
 
 
 @register_operation("f")
-class FibonacciNumberSeries(MultiCoreSeries):
+class FibonacciNumberSeries(NumberSeries):
     series_name = "Fibonacci numbers"
 
     # start is not used: the series always has to be built from the beginning
