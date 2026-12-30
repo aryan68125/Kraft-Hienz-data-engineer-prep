@@ -6,7 +6,7 @@ from operations.operations_registry import OPERATION_REGISTRY
 class ArithematicTakeUserInputClass():
     def input_taker(self) -> ArithematicTakeUserInput:
         try:
-            operator = input(f"Enter the operation that you want to perform (+, -, /, *,) \n P for calculating prime numbert series \n or press 'q' to terminate the program : \n").strip().lower()
+            operator = input(f"Enter the operation that you want to perform (+, -, /, *,) \n P for calculating prime numbert series \n F for calculating fibnocci seres \n or press 'q' to terminate the program : \n").strip().lower()
             operation_class = OPERATION_REGISTRY.get(operator)
 
             # 'q' or an unknown operator: there is nothing more to ask, main.py handles both
