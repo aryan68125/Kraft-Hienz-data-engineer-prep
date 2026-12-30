@@ -45,7 +45,7 @@ class Main():
             start_time = perf_counter()
 
             #selecting number series operation class
-            if operator.lower() == "p":                
+            if issubclass(operation_class, NumberSeries):                
                 operation = operation_class(num1=num1)
                 label = f"The list of prime numbers till {num1} : "
             # selecting the arithematic operation class

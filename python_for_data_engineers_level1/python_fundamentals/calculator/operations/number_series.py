@@ -36,3 +36,17 @@ class PrimeNumberSeries(MultiCoreSeries):
             if num % divisor == 0:
                 return False
         return True
+
+
+@register_operation("f")
+class FibonacciNumberSeries(MultiCoreSeries):
+    series_name = "Fibonacci numbers"
+
+    # start is not used: the series always has to be built from the beginning
+    def numbers_between(self, start : int, end : int) -> list[int]:
+        numbers = []
+        current, following = 0, 1
+        while current < end:
+            numbers.append(current)
+            current, following = following, current + following
+        return numbers
