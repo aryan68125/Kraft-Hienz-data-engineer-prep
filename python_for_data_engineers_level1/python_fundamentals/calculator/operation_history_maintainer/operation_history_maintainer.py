@@ -2,6 +2,7 @@ from datetime import datetime
 from pathlib import Path
 
 from data_models.output_data_model import ClassMethodOutput
+from utils.number_formatter import NumberFormatter
 
 # imports realted to cpu load watcher 
 from utils.cpu_counter import CpuCounter
@@ -18,10 +19,11 @@ class OperationHistoryMaintainer():
 
     # for prime numbers, and any other number series you add later
     def save_number_series(self, series_name : str, last_number : int, result : list[int] | str, seconds_taken : float, workers_used : int) -> ClassMethodOutput:
+        formatted_last_number = NumberFormatter(number=last_number)
         name = series_name.lower()
         cpu_counter = CpuCounter(workers = workers_used)
         return self.write_lines([
-            f"The {name} till {last_number} = {result}",
+            f"The {name} till {formatted_last_number.indian_number_format()} = {result}",
             f"Time taken to calculate {name} = {self.format_duration(seconds_taken)}, "
             f"CPU threads used = {cpu_counter.threads_used()}, CPU cores used = {cpu_counter.cores_used()}",
         ])

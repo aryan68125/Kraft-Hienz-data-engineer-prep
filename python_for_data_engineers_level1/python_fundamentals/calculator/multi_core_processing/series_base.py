@@ -50,9 +50,11 @@ class NumberSeries(ABC):
             if count <= MAX_NUMBERS_TO_SHOW:
                 result = numbers
             else:
-                number_formatter = NumberFormatter(number = count)
-                formatted_number = number_formatter.indian_number_format()
-                result = f"{formatted_number} numbers, the last one is {last}"
+                number_count_formatter = NumberFormatter(number = count)
+                last_number_formatter = NumberFormatter(number = last)
+                formatted_count_number = number_count_formatter.indian_number_format()
+                formatted_last_number = last_number_formatter.indian_number_format()
+                result = f"{formatted_count_number} numbers, the last one is {formatted_last_number}"
             return ClassMethodOutput(result=result, operation_performed=self.series_name)
         except Exception as e:
             return ClassMethodOutput(error_message = str(e), status=False)

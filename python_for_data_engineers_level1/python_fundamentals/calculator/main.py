@@ -7,6 +7,7 @@ from data_models.output_data_model import MainClassMethodOutput
 # operation history maintiainer related imports
 from multi_core_processing.series_base import NumberSeries 
 from operation_history_maintainer.operation_history_maintainer import OperationHistoryMaintainer
+from utils.number_formatter import NumberFormatter
 
 #import related to time counter 
 from time import perf_counter
@@ -47,7 +48,8 @@ class Main():
             #selecting number series operation class
             if issubclass(operation_class, NumberSeries):                
                 operation = operation_class(num1=num1)
-                label = f"The list of prime numbers till {num1} : "
+                formatted_last_number = NumberFormatter(number=operation.last_number).indian_number_format()
+                label = f"The list of {operation.series_name.lower()} till {formatted_last_number} : "
             # selecting the arithematic operation class
             else :
                 operation = operation_class(num1=num1,num2=num2)
