@@ -1,6 +1,7 @@
 from datetime import datetime
 from pathlib import Path
 
+from data_models.gpu_usage_model import GpuUsage
 from data_models.output_data_model import ClassMethodOutput
 from utils.number_formatter import NumberFormatter
 
@@ -18,15 +19,27 @@ class OperationHistoryMaintainer():
         return self.write_lines([f"{num1} {operator} {num2} = {result}"])
 
     # for prime numbers, and any other number series you add later
-    def save_number_series(self, series_name : str, last_number : int, result : list[int] | str, seconds_taken : float, workers_used : int) -> ClassMethodOutput:
+    # gpu_usage is None when the CPU was used
+    def save_number_series(self, series_name : str, last_number : int, result : list[int] | str, seconds_taken : float, workers_used : int, gpu_usage : GpuUsage | None = None) -> ClassMethodOutput:
         formatted_last_number = NumberFormatter(number=last_number)
         name = series_name.lower()
-        cpu_counter = CpuCounter(workers = workers_used)
+        time_taken = f"Time taken to calculate {name} = {self.format_duration(seconds_taken)}"
+        if gpu_usage:
+            usage = f"{self.describe_gpu(gpu_usage)}, {time_taken}"
+        else:
+            cpu_counter = CpuCounter(workers = workers_used)
+            usage = f"{time_taken}, CPU threads used = {cpu_counter.threads_used()}, CPU cores used = {cpu_counter.cores_used()}"
         return self.write_lines([
             f"The {name} till {formatted_last_number.indian_number_format()} = {result}",
-            f"Time taken to calculate {name} = {self.format_duration(seconds_taken)}, "
-            f"CPU threads used = {cpu_counter.threads_used()}, CPU cores used = {cpu_counter.cores_used()}",
+            usage,
         ])
+
+    def describe_gpu(self, gpu_usage : GpuUsage) -> str:
+        cores = "unknown"
+        if gpu_usage.cores_used is not None:
+            cores = NumberFormatter(number=gpu_usage.cores_used).indian_number_format()
+        average_vram = self.format_memory(gpu_usage.average_vram_bytes)
+        return f"GPU used = {gpu_usage.name}, GPU cores used = {cores}, Average VRAM used = {average_vram}"
 
     def write_lines(self, lines : list[str]) -> ClassMethodOutput:
         try:
@@ -44,6 +57,15 @@ class OperationHistoryMaintainer():
             return ClassMethodOutput(operation_performed="history saved")
         except Exception as e:
             return ClassMethodOutput(error_message = str(e), status=False)
+
+    # above 999 MB the number is shown in GB
+    def format_memory(self, number_of_bytes : float) -> str:
+        megabytes = number_of_bytes / 1_000_000
+        if megabytes > 999:
+            return f"{megabytes / 1_000:.2f} GB"
+        if megabytes < 1:
+            return "less than 1 MB"
+        return f"{megabytes:.0f} MB"
 
     def format_duration(self, seconds : float) -> str:
         if seconds < 0.001:

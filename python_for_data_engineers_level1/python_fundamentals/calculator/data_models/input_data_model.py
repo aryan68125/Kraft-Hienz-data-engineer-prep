@@ -7,3 +7,4 @@ class ArithematicTakeUserInput(BaseModel):
     operator : str = None
     error_message : str = ""
     status : bool = True
+    processor : str = "cpu"

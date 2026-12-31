@@ -30,6 +30,18 @@ class PrimeNumberSeries(MultiCoreSeries):
         # keep the numbers whose flag is still 1
         return array("Q", compress(range(start, end), flags))
 
+    # the same sieve, but the flags live in the GPU's memory
+    def gpu_numbers_between(self, start : int, end : int, xp):
+        start = max(start, 2)
+        flags = xp.ones(end - start, dtype=xp.bool_)
+        for p in self.small_primes:
+            first = max(p * p, (start + p - 1) // p * p)
+            # skip p when it has nothing to cross out in this chunk
+            if first < end:
+                flags[first - start :: p] = False
+        # flatnonzero gives the positions that are still True, + start turns them into numbers
+        return xp.flatnonzero(flags) + start
+
     def is_prime(self, num : int) -> bool:
         if num < 2:
             return False
@@ -42,6 +54,9 @@ class PrimeNumberSeries(MultiCoreSeries):
 @register_operation("f")
 class FibonacciNumberSeries(NumberSeries):
     series_name = "Fibonacci numbers"
+    # the whole series in one go, it is never longer than 94 numbers
+    gpu_chunk_size = None  
+    gpu_numbers_at_once = 94
 
     # start is not used: the series always has to be built from the beginning
     def numbers_between(self, start : int, end : int) -> list[int]:
@@ -51,3 +66,18 @@ class FibonacciNumberSeries(NumberSeries):
             numbers.append(current)
             current, following = following, current + following
         return numbers
+
+    # The GPU calculates all 94 numbers side by side with the "fast doubling" formulas:
+    # F(2k) = F(k) * (2 * F(k+1) - F(k))   and   F(2k+1) = F(k)^2 + F(k+1)^2
+    def gpu_numbers_between(self, start : int, end : int, xp):
+        if end >= 2**64:
+            raise ValueError("The GPU version works with 64-bit numbers. Choose a number below 2^64")
+        n = xp.arange(94, dtype=xp.uint64)  # F(93) is the last one that fits in 64 bits
+        current, following = xp.zeros_like(n), xp.ones_like(n)  # F(0) and F(1)
+        for bit in range(6, -1, -1):  # 93 needs 7 bits in binary
+            doubled = current * (2 * following - current)
+            doubled_next = current * current + following * following
+            is_odd = (n >> bit) & 1 == 1
+            current = xp.where(is_odd, doubled_next, doubled)
+            following = xp.where(is_odd, doubled + doubled_next, doubled_next)
+        return current[current < end]

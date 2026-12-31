@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 from concurrent.futures import ProcessPoolExecutor
 
+from data_models.gpu_usage_model import GpuUsage
 from data_models.operation_data_model import NumberSeriesDataModel
 from data_models.output_data_model import ClassMethodOutput
 
@@ -9,6 +10,10 @@ from utils.number_formatter import NumberFormatter
 
 # imports related to cpu load watcher
 import os
+
+# adding gpu support 
+from gpu_processing.gpu_device import GpuDevice
+from gpu_processing.vram_monitor import VramMonitor
 
 MAX_NUMBERS_TO_SHOW = 1_000  # above this, show a summary instead of the whole list
 
@@ -20,6 +25,16 @@ class NumberSeries(ABC):
     # one core: the main program does all the work itself
     workers_used = 1  
 
+    # gpu support related variables
+    # This variable is set to cpu by default it will be set to gpu if the main gets the user input gpu in the terminal
+    processor = "cpu"
+    # gpu name, cores and vram: gpu_parts() fills it when the series runs on gpu, it stays None on the cpu
+    gpu_usage = None 
+    # how many umbers gpu handles at a time , if None whole range in one go
+    gpu_chunk_size = 40_00_00_000
+    # how many numbers the gpu works on side by side, if None all the numbers of a chunk
+    gpu_numbers_at_once = None
+
     def __init__(self, num1):
         self.last_number = NumberSeriesDataModel(last_number=num1).last_number
 
@@ -29,7 +44,42 @@ class NumberSeries(ABC):
     def numbers_between(self, start : int, end : int):
         ...
 
-    # One core: ask for the whole range as a single part
+    # Optional: the same job as numbers_between, but written for the GPU.
+    # xp is the CuPy module
+    def gpu_numbers_between(self, start : int, end : int, xp):
+        raise NotImplementedError(f"{self.series_name} has no GPU version yet")
+
+    # True when a series has written its own gpu_numbers_between
+    @classmethod
+    def has_gpu_version(cls) -> bool:
+        return cls.gpu_numbers_between is not NumberSeries.gpu_numbers_between
+
+    # GPU: one chunk after the other, the GPU works on many numbers of a chunk together
+    def gpu_parts(self):
+        gpu = GpuDevice()
+        gpu_name = gpu.check().result
+        gpu.release_unused_vram()
+        xp = gpu.array_library()
+        stop = self.last_number + 1
+        if self.gpu_chunk_size is None:
+            chunks = [(1, stop)]
+        else:
+            chunks = [(start, min(start + self.gpu_chunk_size, stop)) for start in range(1, stop, self.gpu_chunk_size)]
+        with VramMonitor(gpu.vram_in_use) as vram_monitor:
+            for start, end in chunks:
+                part = self.gpu_numbers_between(start, end, xp)
+                # a short part is copied to normal memory, because it may be shown to the user.
+                # a long part stays on the GPU: only its length and its last number are needed
+                yield part.tolist() if len(part) <= MAX_NUMBERS_TO_SHOW else part
+        biggest_chunk = max((end - start for start, end in chunks), default=0)
+        numbers_at_once = self.gpu_numbers_at_once or biggest_chunk
+        self.gpu_usage = GpuUsage(
+            name=gpu_name,
+            cores_used=gpu.cores_used(numbers_at_once),
+            average_vram_bytes=vram_monitor.average_bytes(),
+        )
+
+    # One core: ask for the whole range as a single part : CPU_PROCESSING
     def parts(self):
         yield self.numbers_between(1, self.last_number + 1)
 
@@ -38,11 +88,13 @@ class NumberSeries(ABC):
             count = 0
             last = None
             numbers = []
-            for part in self.parts():
+            # here the executor will chosse the cpu or gpu base on the input the main.py file recieves from the terminal
+            chosen_parts = self.gpu_parts() if self.processor == "gpu" else self.parts()
+            for part in chosen_parts:
                 if len(part) == 0:
                     continue
                 count += len(part)
-                last = part[-1]
+                last = int(part[-1])
                 # keep the numbers only while the list is short enough to show
                 if count <= MAX_NUMBERS_TO_SHOW:
                     numbers.extend(part)

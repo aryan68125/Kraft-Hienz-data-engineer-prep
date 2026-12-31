@@ -9,6 +9,9 @@ from multi_core_processing.series_base import NumberSeries
 from operation_history_maintainer.operation_history_maintainer import OperationHistoryMaintainer
 from utils.number_formatter import NumberFormatter
 
+# tells the user at the start if the gpu can be used
+from gpu_processing.gpu_device import GpuDevice
+
 #import related to time counter 
 from time import perf_counter
 
@@ -48,6 +51,7 @@ class Main():
             #selecting number series operation class
             if issubclass(operation_class, NumberSeries):                
                 operation = operation_class(num1=num1)
+                operation.processor = self.user_input.processor
                 formatted_last_number = NumberFormatter(number=operation.last_number).indian_number_format()
                 label = f"The list of {operation.series_name.lower()} till {formatted_last_number} : "
             # selecting the arithematic operation class
@@ -65,7 +69,7 @@ class Main():
             # saving the operation in the history file
             history = OperationHistoryMaintainer()
             if isinstance(operation, NumberSeries):
-                history_output = history.save_number_series(operation.series_name, operation.last_number, operation_result.result, seconds_taken, operation.workers_used)
+                history_output = history.save_number_series(operation.series_name, operation.last_number, operation_result.result, seconds_taken, operation.workers_used, operation.gpu_usage)
             else:
                 history_output = history.save_arithmetic(num1, operator, num2, operation_result.result)
             result_message = f"{label} = {operation_result.result}"
@@ -82,6 +86,12 @@ class Main():
         print(result_message)
 
 if __name__ == "__main__":
+     gpu = GpuDevice().check()
+     if gpu.status:
+        print(f"GPU available for use : {gpu.result}")
+     else:
+        print(f"GPU not available, only the CPU can be used : {gpu.error_message}")
+
      while True:
         main = Main()
         final = main.app()
