@@ -8,6 +8,7 @@ from array import array
 from itertools import compress 
 from multi_core_processing.series_base import MultiCoreSeries, NumberSeries
 
+#Prime numbers class that calcualtes the prime numbers series 
 @register_operation("p")
 class PrimeNumberSeries(MultiCoreSeries):
     series_name = "Prime numbers"
@@ -37,7 +38,7 @@ class PrimeNumberSeries(MultiCoreSeries):
                 return False
         return True
 
-
+# Fibnocci numbers class this calcualtes the fibnocci numbers series 
 @register_operation("f")
 class FibonacciNumberSeries(NumberSeries):
     series_name = "Fibonacci numbers"
