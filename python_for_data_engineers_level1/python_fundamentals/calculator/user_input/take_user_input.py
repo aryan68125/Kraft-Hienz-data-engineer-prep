@@ -3,6 +3,8 @@ from multi_core_processing.series_base import NumberSeries
 from operations.operations_registry import OPERATION_REGISTRY
 # gpu support 
 from user_input.take_processor_choice import ProcessorChoice
+# adding support for background processing
+from user_input.take_run_mode_choice import RunModeChoice
 
 # This class is the one that takes user input and then passes it on to the main class 
 class ArithematicTakeUserInputClass():
@@ -21,8 +23,12 @@ class ArithematicTakeUserInputClass():
                 choice = ProcessorChoice().ask(operation_class)
                 if not choice.status:
                     return ArithematicTakeUserInput(status=False, error_message=choice.error_message)
+                # sub menu: 1 for foreground, 2 for background
+                run_mode_choice = RunModeChoice().ask()
+                if not run_mode_choice.status:
+                    return ArithematicTakeUserInput(status=False, error_message=run_mode_choice.error_message)
                 last_number = float(input(f"Enter the number up to which you want to generate the series :\n"))
-                return ArithematicTakeUserInput(num1=last_number,operator=operator,processor=choice.result)
+                return ArithematicTakeUserInput(num1=last_number,operator=operator,processor=choice.result,run_mode=run_mode_choice.result)
 
             
             # + - * / need two numbers

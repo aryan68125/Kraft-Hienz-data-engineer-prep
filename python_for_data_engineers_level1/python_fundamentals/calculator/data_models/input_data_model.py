@@ -8,3 +8,4 @@ class ArithematicTakeUserInput(BaseModel):
     error_message : str = ""
     status : bool = True
     processor : str = "cpu"
+    run_mode : str = "foreground"

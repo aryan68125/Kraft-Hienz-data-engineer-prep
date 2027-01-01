@@ -8,9 +8,14 @@ from utils.number_formatter import NumberFormatter
 # imports realted to cpu load watcher 
 from utils.cpu_counter import CpuCounter
 
+# background processing support related imports
+from threading import Lock
+
 # always calculator/history, no matter which folder the program is started from
 HISTORY_DIR = Path(__file__).resolve().parent.parent / "history"
 
+# only one thread at a time may write to the history file
+HISTORY_LOCK = Lock()
 
 # This class adds every successful operation to history/history_<date>.md
 class OperationHistoryMaintainer():
@@ -20,7 +25,7 @@ class OperationHistoryMaintainer():
 
     # for prime numbers, and any other number series you add later
     # gpu_usage is None when the CPU was used
-    def save_number_series(self, series_name : str, last_number : int, result : list[int] | str, seconds_taken : float, workers_used : int, gpu_usage : GpuUsage | None = None) -> ClassMethodOutput:
+    def save_number_series(self, series_name : str, last_number : int, result : list[int] | str, seconds_taken : float, workers_used : int, gpu_usage : GpuUsage | None = None, run_mode : str = "foreground") -> ClassMethodOutput:
         formatted_last_number = NumberFormatter(number=last_number)
         name = series_name.lower()
         time_taken = f"Time taken to calculate {name} = {self.format_duration(seconds_taken)}"
@@ -31,7 +36,7 @@ class OperationHistoryMaintainer():
             usage = f"{time_taken}, CPU threads used = {cpu_counter.threads_used()}, CPU cores used = {cpu_counter.cores_used()}"
         return self.write_lines([
             f"The {name} till {formatted_last_number.indian_number_format()} = {result}",
-            usage,
+            f"{usage}, Processed in the {run_mode}",
         ])
 
     def describe_gpu(self, gpu_usage : GpuUsage) -> str:
@@ -49,7 +54,7 @@ class OperationHistoryMaintainer():
 
             HISTORY_DIR.mkdir(exist_ok=True)
             # "a" (append) adds to the end of the file, and creates the file if it doesn't exist
-            with history_file.open("a", encoding="utf-8") as file:
+            with HISTORY_LOCK, history_file.open("a", encoding="utf-8") as file:
                 for line in lines:
                     # two spaces at the end are a line break in markdown,
                     # without them a markdown viewer joins all entries into one paragraph
