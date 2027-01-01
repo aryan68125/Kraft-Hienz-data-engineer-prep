@@ -73,4 +73,7 @@ class OperationHistoryMaintainer():
         if seconds < 60:
             return f"{seconds:.3f} seconds"
         minutes, remaining_seconds = divmod(round(seconds), 60)
+        if minutes >= 60:
+            hours, remaining_minutes = divmod(minutes, 60)
+            return f"{hours}hr {remaining_minutes} min {remaining_seconds} sec"
         return f"{minutes} min {remaining_seconds} seconds"

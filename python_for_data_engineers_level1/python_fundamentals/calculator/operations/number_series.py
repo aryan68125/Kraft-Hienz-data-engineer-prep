@@ -8,6 +8,11 @@ from array import array
 from itertools import compress 
 from multi_core_processing.series_base import MultiCoreSeries, NumberSeries
 
+from gpu_processing.multiples_kernel import MultiplesKernel
+
+# the GPU gets one command for each of these primes, all bigger primes share one command
+PRIMES_ONE_BY_ONE = 1_000
+
 #Prime numbers class that calcualtes the prime numbers series 
 @register_operation("p")
 class PrimeNumberSeries(MultiCoreSeries):
@@ -16,6 +21,9 @@ class PrimeNumberSeries(MultiCoreSeries):
         super().__init__(num1)
         # every worker needs the primes up to the square root of the last number
         self.small_primes = [num for num in range(2, isqrt(self.last_number) + 1) if self.is_prime(num)]
+
+        # filled in by the first GPU chunk, stays None on the CPU
+        self.multiples_kernel = None
 
     def numbers_between(self, start : int, end : int) -> array:
         start = max(start, 2)  # 1 is not a prime number
@@ -30,17 +38,32 @@ class PrimeNumberSeries(MultiCoreSeries):
         # keep the numbers whose flag is still 1
         return array("Q", compress(range(start, end), flags))
 
-    # the same sieve, but the flags live in the GPU's memory
+    # the same sieve, but the flags live in the GPU's memory, and there are flags for odd numbers only
     def gpu_numbers_between(self, start : int, end : int, xp):
-        start = max(start, 2)
-        flags = xp.ones(end - start, dtype=xp.bool_)
-        for p in self.small_primes:
-            first = max(p * p, (start + p - 1) // p * p)
+        if end <= 2:
+            return xp.arange(0)  # there is no prime number below 2
+        if self.multiples_kernel is None:
+            self.multiples_kernel = MultiplesKernel(self.small_primes[PRIMES_ONE_BY_ONE:], xp)
+        # flag 0 is first_odd, flag 1 is first_odd + 2, flag 2 is first_odd + 4, ...
+        first_odd = 1 if start <= 2 else start + 1 - start % 2
+        flags = xp.ones((end - first_odd + 1) // 2, dtype=xp.bool_)
+        # big jobs: one command per prime. [1: leaves out the 2, there are no even numbers to cross out
+        for p in self.small_primes[1:PRIMES_ONE_BY_ONE]:
+            first = max(p * p, (first_odd + p - 1) // p * p)
+            if first % 2 == 0:
+                first += p  # an even multiple has no flag, the next multiple is odd
             # skip p when it has nothing to cross out in this chunk
             if first < end:
-                flags[first - start :: p] = False
-        # flatnonzero gives the positions that are still True, + start turns them into numbers
-        return xp.flatnonzero(flags) + start
+                flags[(first - first_odd) // 2 :: p] = False
+        # tiny jobs: one command for all the other primes together
+        self.multiples_kernel.cross_out(flags, first_odd)
+        # position -> number. *= and += change the array itself, so no second array is needed in VRAM
+        numbers = xp.flatnonzero(flags)
+        numbers *= 2
+        numbers += first_odd
+        if first_odd == 1:
+            numbers[0] = 2  # 1 is not a prime number, and 2 has no flag: 2 takes the place of 1
+        return numbers
 
     def is_prime(self, num : int) -> bool:
         if num < 2:
